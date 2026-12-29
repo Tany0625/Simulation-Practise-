@@ -5,4 +5,4 @@ My practice ground for physics simulations in Python. I'm building these small o
 The aim is to understand each one well enough to write and change the code myself.
 
 ## Simulations
-- [N-body](./N-body-simulation/): particles moving under each other's gravity
+- [N-body](./N%20body%20simulation/): particles moving under each other's gravity
