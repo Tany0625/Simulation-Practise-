@@ -1,4 +1,4 @@
-# How the acceleration calculation works (vectorized)
+# How the acceleration calculation works
 
 ## Shapes
 
@@ -69,6 +69,30 @@ With masses 2, 3, 4, G = 1 and no softening:
 ```
 ax[0] = 0*2 + (1/9)*3 + (1/64)*4 = 0.396
 ```
+
+## Analogy: speakers and listeners
+
+Picture N people in a room, each one both speaking and listening.
+
+- **Row i** is one listener.
+- **Column j** is one speaker.
+- **Mass j** is how loud speaker j's voice is. It is the same voice for every listener.
+- **d[i, j]** is how much of that voice reaches listener i, which depends on the distance between them.
+- **d[i, i] = 0**: in this model you don't hear yourself.
+
+What a listener hears in total = each speaker's loudness × how much reaches that listener, all added up.
+
+```
+                 speaker 1   speaker 2   speaker 3
+loudness            m1          m2          m3
+listener 1    [     0          d12         d13   ]  -> add -> ax of p1
+listener 2    [    d21          0          d23   ]  -> add -> ax of p2
+listener 3    [    d31         d32          0    ]  -> add -> ax of p3
+```
+
+**One line to remember:** the row says who is pulled, the column says who is pulling, and the column picks the mass.
+
+Where the analogy stops: gravity has direction, so pulls from opposite sides cancel. That is why `d` can be positive or negative, and why x, y and z are done separately.
 
 ## Check yourself
 
