@@ -71,5 +71,33 @@ def getVAcceleration(pos,mass,softening): #Vectorized method
 
     return a
 
+#Time integration 
+#The positions and velocities are updated using a leap-frog scheme (‘kick-drift-kick’). For each timestep Δt, each particle receives a half-step ‘kick’:
+#followed by a full-step ‘drift’: (repeated)
+#kick is the velocity (since we have the acceleration)
+#drift is the position change
+#using acceleration we will calculate these values and we need initial position and velo for these particles
+#one full cycle is kick -> drift -> kick
+
+def simulate(self, N,t,tEnd,dt,softening):
+    def __init__():
+        self.N = 100
+        self.t = 0
+        self.tEnd = 10
+        self.dt = 0.01
+        self.softening = 0.1
+    #random mass, pos and velocities
+    # randn gives values spread around 0 (bell curve), so velocities point both ways.
+    # rand would give only 0 to 1, so everything would drift the positive way.
+    mass = np.random.rand(N,1)
+    pos = np.random.randn(N,3)
+    vel = np.random.randn(N,3)
+
+    # calculate initial gravitational accelerations (using V one as it is fast)
+    acc = getVAcceleration(pos,mass)
+
+    # Nt = number of time steps of size dt needed to cover tEnd (rounded up)
+
+
 if __name__== "__main__":
     print("Function called in it's own script")
