@@ -1,5 +1,5 @@
 import numpy as np
-from main import getAcceleration
+from main import getAcceleration, getVAcceleration
 
 """
 TESTING AND VALIDATION:
@@ -29,4 +29,11 @@ mass = np.array([10.0, 10.0])
 
 softening = 0.1
 
-print(getAcceleration(pos, mass, softening))
+original = getAcceleration(pos, mass, softening)
+vectorized = getVAcceleration(pos, mass, softening)
+
+print("Numerical equivalence:")
+print(np.allclose(original.flatten(), vectorized))
+
+print("Vectorized output:")
+print(vectorized)

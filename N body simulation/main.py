@@ -4,10 +4,13 @@ import numpy.typing as npt
 import matplotlib as plt
 import math as m
 from constants import G
+from colorama import Fore, Style
 
 
 
 def getAcceleration(pos,mass,softening):
+    print(Fore.RED + "Warning: getAcceleration gives a Nx3 matrix")
+    print(Style.RESET_ALL)
     def __init__():
         #Will be used if needed
         ...
@@ -41,7 +44,32 @@ def getAcceleration(pos,mass,softening):
 
                 
 
+def getVAcceleration(pos,mass,softening): #Vectorized method 
+    print(Fore.RED + "Warning: getVAcceleration gives a flattened array of length 3N")
+    print(Style.RESET_ALL)
 
+    #r is stored as r=[x,y,z] and we need all X,Y,Z as a array
+    x = pos[:,0:1] #the [:] means all rows of POS and as last index is exlusive we select col 1 which is x
+    y = pos[:,1:2] #the [:] means all rows of POS and as last index is exlusive we select col 2 which is y
+    z = pos[:,2:3] #the [:] means all rows of POS and as last index is exlusive we select col 3 which is z
+
+    #now to find dx what we do is take transpose of x (x.T) so x becomes (N,1) to (1,N) and sub it to x (N,1)
+    #Now numpy broadcasting repeats elements and make it (N,N) to both x.T and x subtracting gives us dx = [x1-x1, x2-x1,x3-x1] and each new row is[x1-x2,x2-x2,x3-x2]
+    #this gives dx for all particles
+    dx = x.T - x
+    dy = y.T - y
+    dz = z.T - z
+
+	# now we need matrix that stores 1/r^3 for all particle pairwise particle separations 
+    inv_r3 = (dx**2 + dy**2 + dz**2 + softening**2)**(-1.5) #Numpy gives us this functionality
+
+    ax = G * (dx * inv_r3) @ mass #@ means dot product and doing dot product of mass with the factor leaves only mass along the x axis and mass is a matrix
+    ay = G * (dy * inv_r3) @ mass
+    az = G * (dz * inv_r3) @ mass
+    # pack together the acceleration components hstack keeps elements side by side
+    a = np.hstack((ax,ay,az))
+
+    return a
 
 if __name__== "__main__":
     print("Function called in it's own script")
