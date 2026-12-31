@@ -4,13 +4,13 @@ import numpy.typing as npt
 import matplotlib.pyplot as plt
 import math as m
 from constants import G
-from colorama import Fore, Style
+import warnings
 
 
 
 def getAcceleration(pos,mass,softening):
-    print(Fore.RED + "Warning: getAcceleration gives a Nx3 matrix")
-    print(Style.RESET_ALL)
+    #This is a warning grayed out for now
+    warnings.warn("Warning: getAcceleration gives a Nx3 matrix")
     def __init__():
         #Will be used if needed
         ...
@@ -45,8 +45,6 @@ def getAcceleration(pos,mass,softening):
                 
 
 def getVAcceleration(pos,mass,softening=0.1): #Vectorized method 
-    print(Fore.RED + "Warning: getVAcceleration gives a flattened array of length 3N")
-    print(Style.RESET_ALL)
 
     #r is stored as r=[x,y,z] and we need all X,Y,Z as a array
     x = pos[:,0:1] #the [:] means all rows of POS and as last index is exlusive we select col 1 which is x
@@ -88,8 +86,8 @@ class Simulation():
         pos = np.random.randn(N,3)
         vel = np.random.randn(N,3)
 
-        fig, ax = plt.subplots()   #for the simulation subplot (in future energy curve)
-
+        fig, ax = plt.subplots(figsize =(9,6) ,layout="tight")   #for the simulation subplot (in future energy curve)9 and 6 are in inches
+  
         # calculate initial gravitational accelerations (using V one as it is fast)
         acc = getVAcceleration(pos,mass)
 
@@ -99,17 +97,34 @@ class Simulation():
         for i in range(Nt): #running the loop for number of steps in the simulation period
             vel += acc * dt/2 #first kick 
             pos += vel * dt #the full drift
+            # Distance of each wall from the centre. The walls are at -L and +L on x, y and z.
+            L = 2
+
+            # np.abs drops the minus sign, so one test covers both walls on each axis.
+            # The result is an (N, 3) array of True/False: True where that coordinate has crossed a wall.
+            outside = np.abs(pos) > L
+
+            # Pick only the velocity components marked True and reverse their direction.
+            # For example, crossing an x wall flips vx, while vy and vz stay the same.
+            vel[outside] *= -1
+
+            # Limit every coordinate to the range -L to L, so crossed particles sit back on the wall.
+            # pos[:] writes the values into the existing array instead of creating a new one.
+            pos[:] = np.clip(pos, -L, L)
             acc = getVAcceleration( pos, mass,softening )
             vel += acc * dt/2 # second kick for full cycle with updated acceleration
             t += dt #updating the time
             ax.cla() #wipes old frame data
+            ax.set_xlabel("X cordinate of particles")
+            ax.set_ylabel("Y Cordinate of particles")
+            ax.grid(True) #turns the grid on
             ax.scatter(pos[:, 0], pos[:, 1], s=10) #one dot per particle 0 for x 1 for y (axis) the phy is 3D but simulation is 2D
             ax.set(xlim=(-2, 2), ylim=(-2, 2), aspect="equal") 
             #xlim and ylim show only from -2 to 2 on each axis. aspect="equal" makes one unit the same length both ways, so the motion isn't stretched.
             plt.pause(0.01)
             # Show this frame for 0.01 s of real time (not related to dt, the physics time step).
-
         plt.show()
+        
 
 
 if __name__== "__main__":
