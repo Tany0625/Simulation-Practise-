@@ -1,4 +1,5 @@
-# Run with: python test.py
+# Run with: python test_run.py
+# Note that this test run file is made using AI (limited to this file)
 # Each "assert" stops the program with a message if the condition is False.
 import numpy as np
 
