@@ -8,7 +8,7 @@ import warnings
 
 
 
-def getAcceleration(pos,mass,softening):
+def getAcceleration(pos,mass,softening=0.1):
     #This is a warning grayed out for now
     warnings.warn("Warning: getAcceleration gives a Nx3 matrix")
     def __init__():
@@ -36,9 +36,9 @@ def getAcceleration(pos,mass,softening):
                 dy = pos[j,1] - pos[i,1] #at 1 we have y cordinates so yj-yi is what we doing
                 dz = pos[j,2] - pos[i,2] #at 2 we have z cordinates so zj-zi is what we doing
                 inverse_square = m.pow(dx**2 + dy**2 + dz**2 + softening**2, -1.5) #the added softness never makes denominator 0
-                a[i,0] += G * (dx * inverse_square) * mass[j] #finding the acc along x
-                a[i,1] += G * (dy * inverse_square) * mass[j] #finding the acc along y
-                a[i,2] += G * (dz * inverse_square) * mass[j] #finding the acc along z
+                a[i,0] += G * (dx * inverse_square) * mass[j, 0]#finding the acc along x
+                a[i,1] += G * (dy * inverse_square) * mass[j, 0]#finding the acc along y
+                a[i,2] += G * (dz * inverse_square) * mass[j, 0]#finding the acc along z
                 # adding won't cause issue as all values are 0 initially
     return a
 
@@ -115,6 +115,33 @@ class Simulation():
             vel += acc * dt/2 # second kick for full cycle with updated acceleration
             t += dt #updating the time
             ax.cla() #wipes old frame data
+
+            # Length of each particle's velocity arrow: N speeds. work along row means axis 1
+            speeds = np.linalg.norm(vel, axis=1)
+
+            # Add all speeds and divide by N.
+            avg_speed = speeds.mean()
+
+            # Average down each column: [average vx, average vy, average vz].
+            avg_vel = vel.mean(axis=0)
+
+            # Size of each particle's acceleration arrow, then the average of those sizes.
+            avg_acc = np.linalg.norm(acc, axis=1).mean()
+
+            info = (
+                f"Time: {t:.2f}\n"
+                f"Avg speed: {avg_speed:.2f}\n"
+                f"Avg velocity:\n"
+                f"  x = {avg_vel[0]:.2f}\n"    # [0] is x
+                f"  y = {avg_vel[1]:.2f}\n"    # [1] is y
+                f"  z = {avg_vel[2]:.2f}\n"    # [2] is z
+                f"Avg acceleration: {avg_acc:.2f}"
+            )
+
+            # 1.05 = just right of the plot, 1.0 = level with its top.
+            # transAxes: measure from the plot box. va="top": text hangs downward.
+            ax.text(1.05, 1.0, info, transform=ax.transAxes, va="top")
+
             ax.set_xlabel("X cordinate of particles")
             ax.set_ylabel("Y Cordinate of particles")
             ax.grid(True) #turns the grid on
