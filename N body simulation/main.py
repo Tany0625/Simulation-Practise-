@@ -1,7 +1,7 @@
 import numpy as np
 #numpy typing is used to type case numpy arrays(will be used later)
 import numpy.typing as npt
-import matplotlib as plt
+import matplotlib.pyplot as plt
 import math as m
 from constants import G
 from colorama import Fore, Style
@@ -44,7 +44,7 @@ def getAcceleration(pos,mass,softening):
 
                 
 
-def getVAcceleration(pos,mass,softening): #Vectorized method 
+def getVAcceleration(pos,mass,softening=0.1): #Vectorized method 
     print(Fore.RED + "Warning: getVAcceleration gives a flattened array of length 3N")
     print(Style.RESET_ALL)
 
@@ -79,25 +79,40 @@ def getVAcceleration(pos,mass,softening): #Vectorized method
 #using acceleration we will calculate these values and we need initial position and velo for these particles
 #one full cycle is kick -> drift -> kick
 
-def simulate(self, N,t,tEnd,dt,softening):
-    def __init__():
-        self.N = 100
-        self.t = 0
-        self.tEnd = 10
-        self.dt = 0.01
-        self.softening = 0.1
-    #random mass, pos and velocities
-    # randn gives values spread around 0 (bell curve), so velocities point both ways.
-    # rand would give only 0 to 1, so everything would drift the positive way.
-    mass = np.random.rand(N,1)
-    pos = np.random.randn(N,3)
-    vel = np.random.randn(N,3)
+class Simulation():
+    def simulate(self, N = 100,t=0,tEnd=10,dt=0.01,softening=0.1):
+        #random mass, pos and velocities
+        # randn gives values spread around 0 (bell curve), so velocities point both ways.
+        # rand would give only 0 to 1, so everything would drift the positive way.
+        mass = np.random.rand(N,1)
+        pos = np.random.randn(N,3)
+        vel = np.random.randn(N,3)
 
-    # calculate initial gravitational accelerations (using V one as it is fast)
-    acc = getVAcceleration(pos,mass)
+        fig, ax = plt.subplots()   #for the simulation subplot (in future energy curve)
 
-    # Nt = number of time steps of size dt needed to cover tEnd (rounded up)
+        # calculate initial gravitational accelerations (using V one as it is fast)
+        acc = getVAcceleration(pos,mass)
+
+        # Nt = number of time steps of size dt needed to cover tEnd (rounded up) np is used just to find ceil here can be done with math
+        Nt = int(np.ceil((tEnd - t) / dt))
+
+        for i in range(Nt): #running the loop for number of steps in the simulation period
+            vel += acc * dt/2 #first kick 
+            pos += vel * dt #the full drift
+            acc = getVAcceleration( pos, mass,softening )
+            vel += acc * dt/2 # second kick for full cycle with updated acceleration
+            t += dt #updating the time
+            ax.cla() #wipes old frame data
+            ax.scatter(pos[:, 0], pos[:, 1], s=10) #one dot per particle 0 for x 1 for y (axis) the phy is 3D but simulation is 2D
+            ax.set(xlim=(-2, 2), ylim=(-2, 2), aspect="equal") 
+            #xlim and ylim show only from -2 to 2 on each axis. aspect="equal" makes one unit the same length both ways, so the motion isn't stretched.
+            plt.pause(0.01)
+            # Show this frame for 0.01 s of real time (not related to dt, the physics time step).
+
+        plt.show()
 
 
 if __name__== "__main__":
     print("Function called in it's own script")
+    sim = Simulation()
+    sim.simulate()
