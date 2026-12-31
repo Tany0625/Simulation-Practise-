@@ -36,5 +36,8 @@ There is a simulation class and each simulation object has a simulate function t
 ## Future Updates
 Planning on adding more subplots and energy calculations as the original
 
+## Image
+![N-body simulation](images/simulation.png)
+
 ## Reference
 [Create Your Own N-body Simulation (With Python)](https://medium.com/@philip.mocz/create-your-own-n-body-simulation-with-python-f417234885e9) by Philip Mocz

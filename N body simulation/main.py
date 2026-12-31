@@ -153,7 +153,6 @@ class Simulation():
         plt.show()
         
 
-
 if __name__== "__main__":
     print("Function called in it's own script")
     sim = Simulation()
