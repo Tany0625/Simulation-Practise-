@@ -151,7 +151,7 @@ class Simulation():
             plt.pause(0.01)
             # Show this frame for 0.01 s of real time (not related to dt, the physics time step).
         plt.show()
-        
+        #shows the plot
 
 if __name__== "__main__":
     print("Function called in it's own script")
