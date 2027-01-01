@@ -34,7 +34,7 @@ Note: Both function needs velocity, mass, softening as parameters (Vel and mass 
 There is a simulation class and each simulation object has a simulate function that simulates the environment. 
 
 ## Future Updates
-Planning on adding more subplots and energy calculations as the original and a 3D simulations of it
+Planning on adding more subplots and energy calculations as the original and a 3D simulations of it with x,y,z (Might be in a new repository)
 
 ## Image
 ![N-body simulation](images/simulation.png)
