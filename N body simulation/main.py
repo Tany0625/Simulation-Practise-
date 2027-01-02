@@ -1,6 +1,4 @@
 import numpy as np
-#numpy typing is used to type case numpy arrays(will be used later)
-import numpy.typing as npt
 import matplotlib.pyplot as plt
 import math as m
 from constants import G
